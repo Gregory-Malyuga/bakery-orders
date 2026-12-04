@@ -3,10 +3,10 @@
 namespace Domains\Order\Tests\Feature\MultiStoreOrdering;
 
 use Domains\Order\Application\OrderingService;
-use Domains\Store\Domain\Models\Store;
+use Domains\Order\Tests\Feature\Support\MultiStoreOrderingCase;
 use Domains\Price\Domain\Models\Price;
 use Domains\Product\Domain\Models\Product;
-use Domains\Order\Tests\Feature\Support\MultiStoreOrderingCase;
+use Domains\Store\Domain\Models\Store;
 use Domains\User\Domain\Enums\UserRole;
 use Domains\User\Domain\Enums\UserStatus;
 use Domains\User\Domain\Models\User;
@@ -130,7 +130,9 @@ class MultiStoreOrderAccessTest extends MultiStoreOrderingCase
         ])->assertRedirect()->assertSessionHas('success');
         $this->assertDatabaseHas('bakery_store_product_exclusions', ['bakery_id' => $second->id, 'product_id' => $product->id]);
         $this->actingAs($account)->get('/orders?store='.$second->id)->assertOk()
-            ->assertSee('Нет цены или товар не поставляется — заказать нельзя');
+            ->assertDontSee('Тестовый товар');
+        $this->actingAs($account)->get('/orders?store='.$first->id)->assertOk()
+            ->assertSee('Тестовый товар');
         $this->actingAs($account)->post('/orders/preview', [
             'store' => $second->id, 'request_key' => (string) Str::uuid(), 'quantities' => [$product->id => 1],
         ])->assertSessionHasErrors('quantities');
@@ -144,6 +146,8 @@ class MultiStoreOrderAccessTest extends MultiStoreOrderingCase
             'store' => $second->id, 'product' => $product->id, 'is_available' => 1,
         ])->assertRedirect();
         $this->assertDatabaseMissing('bakery_store_product_exclusions', ['bakery_id' => $second->id, 'product_id' => $product->id]);
+        $this->actingAs($account)->get('/orders?store='.$second->id)->assertOk()
+            ->assertSee('Тестовый товар');
         $this->actingAs($account)->post('/orders/preview', [
             'store' => $second->id, 'request_key' => (string) Str::uuid(), 'quantities' => [$product->id => 1],
         ])->assertOk();

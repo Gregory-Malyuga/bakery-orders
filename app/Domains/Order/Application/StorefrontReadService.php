@@ -7,6 +7,7 @@ use Domains\Order\Application\Repositories\OrderRepositoryInterface;
 use Domains\Order\Domain\Models\Order;
 use Domains\Product\Domain\Models\Product;
 use Domains\Store\Domain\Models\Store;
+use Domains\StoreProductAvailability\Application\Repositories\StoreProductAvailabilityReadRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,7 @@ readonly class StorefrontReadService
         private OrderRepositoryInterface $repository,
         private OrderCutoff $cutoff,
         private DeliveryCalendar $calendar,
+        private StoreProductAvailabilityReadRepositoryInterface $availability,
     ) {}
 
     /**
@@ -44,7 +46,9 @@ readonly class StorefrontReadService
             'closedReason' => $this->calendar->reason($this->service->deliveryDate()),
             'nextWindow' => $this->calendar->nextWindow(),
             'orderCutoff' => $this->cutoff->time(),
-            'products' => $this->repository->products()->where('is_active', true),
+            'products' => $this->repository->products()
+                ->where('is_active', true)
+                ->whereNotIn('id', $this->availability->excludedProductIds($storeId)),
             'prices' => $this->repository->prices($storeId),
             'minimums' => $this->repository->minimums($storeId),
             'activeOrder' => $this->repository->activeOrder(
