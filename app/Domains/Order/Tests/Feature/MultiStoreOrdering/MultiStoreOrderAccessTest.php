@@ -117,6 +117,13 @@ class MultiStoreOrderAccessTest extends MultiStoreOrderingCase
         $second = Store::query()->create(['name' => 'Тестовый магазин 2', 'address' => 'Адрес 2', 'is_active' => true]);
         DB::table('bakeries')->where('id', $second->id)->update(['price_source_id' => $first->id]);
         $product = Product::query()->create(['name' => 'Тестовый товар', 'sort_order' => 1, 'minimum_quantity' => 1, 'packaging_mode' => 'single', 'is_active' => true]);
+        Product::query()->create([
+            'name' => 'Товар без цены',
+            'sort_order' => 2,
+            'minimum_quantity' => 1,
+            'packaging_mode' => 'single',
+            'is_active' => true,
+        ]);
         Price::query()->create(['bakery_id' => $first->id, 'product_id' => $product->id, 'kopecks' => 3000]);
         $account = User::factory()->create(['role' => UserRole::User, 'status' => UserStatus::Verify, 'bakery_id' => $first->id]);
         DB::table('bakery_account_stores')->insert([
@@ -132,7 +139,8 @@ class MultiStoreOrderAccessTest extends MultiStoreOrderingCase
         $this->actingAs($account)->get('/orders?store='.$second->id)->assertOk()
             ->assertDontSee('Тестовый товар');
         $this->actingAs($account)->get('/orders?store='.$first->id)->assertOk()
-            ->assertSee('Тестовый товар');
+            ->assertSee('Тестовый товар')
+            ->assertDontSee('Товар без цены');
         $this->actingAs($account)->post('/orders/preview', [
             'store' => $second->id, 'request_key' => (string) Str::uuid(), 'quantities' => [$product->id => 1],
         ])->assertSessionHasErrors('quantities');

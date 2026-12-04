@@ -7,7 +7,6 @@ use Domains\Order\Application\Repositories\OrderRepositoryInterface;
 use Domains\Order\Domain\Models\Order;
 use Domains\Product\Domain\Models\Product;
 use Domains\Store\Domain\Models\Store;
-use Domains\StoreProductAvailability\Application\Repositories\StoreProductAvailabilityReadRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
@@ -18,7 +17,6 @@ readonly class StorefrontReadService
         private OrderRepositoryInterface $repository,
         private OrderCutoff $cutoff,
         private DeliveryCalendar $calendar,
-        private StoreProductAvailabilityReadRepositoryInterface $availability,
     ) {}
 
     /**
@@ -35,6 +33,8 @@ readonly class StorefrontReadService
         $store = $this->repository->store($storeId);
         abort_unless($store !== null && $store->is_active, 403);
 
+        $prices = $this->repository->prices($storeId);
+
         return [
             'store' => $store,
             'accessibleStores' => $this->repository
@@ -48,8 +48,8 @@ readonly class StorefrontReadService
             'orderCutoff' => $this->cutoff->time(),
             'products' => $this->repository->products()
                 ->where('is_active', true)
-                ->whereNotIn('id', $this->availability->excludedProductIds($storeId)),
-            'prices' => $this->repository->prices($storeId),
+                ->whereIn('id', array_keys($prices)),
+            'prices' => $prices,
             'minimums' => $this->repository->minimums($storeId),
             'activeOrder' => $this->repository->activeOrder(
                 $storeId,
@@ -84,8 +84,8 @@ readonly class StorefrontReadService
             'Заказ на завтра уже оформлен.',
         );
         $view = $this->home($storeId, $accessible);
-        $products = $this->repository->products()->where('is_active', true);
-        $prices = $this->repository->prices($storeId);
+        $products = $view['products'];
+        $prices = $view['prices'];
         $repeatQuantities = [];
         foreach ($source->items as $item) {
             if ($products->contains('id', $item->product_id) && isset($prices[$item->product_id])) {
