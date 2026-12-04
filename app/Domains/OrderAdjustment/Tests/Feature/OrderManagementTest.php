@@ -3,9 +3,9 @@
 namespace Domains\OrderAdjustment\Tests\Feature;
 
 use Domains\Order\Application\OrderingService;
-use Domains\Store\Domain\Models\Store;
 use Domains\Price\Domain\Models\Price;
 use Domains\Product\Domain\Models\Product;
+use Domains\Store\Domain\Models\Store;
 use Domains\User\Domain\Enums\UserRole;
 use Domains\User\Domain\Enums\UserStatus;
 use Domains\User\Domain\Models\User;
