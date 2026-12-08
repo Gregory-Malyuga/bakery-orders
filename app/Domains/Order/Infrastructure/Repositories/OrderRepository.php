@@ -116,6 +116,7 @@ class OrderRepository implements OrderRepositoryInterface
                     $dateEnd->toDateTimeString(),
                 ])
                 ->where('bakery_id', $bakery->id)
+                ->where('status', 'accepted')
                 ->exists() === true,
             422,
             'Заказ уже получен.',

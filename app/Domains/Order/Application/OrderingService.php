@@ -6,6 +6,9 @@ use Domains\DeliverySchedule\Application\DeliveryCalendar;
 use Domains\Order\Application\Repositories\OrderRepositoryInterface;
 use Domains\Order\Domain\Models\Order;
 use Domains\Product\Application\PackagingPlanner;
+use Domains\User\Domain\Enums\UserRole;
+use Domains\User\Domain\Enums\UserStatus;
+use Domains\User\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 
 class OrderingService
@@ -24,7 +27,24 @@ class OrderingService
 
     public function isOpen(): bool
     {
-        return $this->calendar->isOrderOpen();
+        if ($this->calendar->isOrderOpen()) {
+            return true;
+        }
+
+        $adminId = request()->hasSession()
+            ? request()->session()->get('bakery.impersonating_admin_id')
+            : null;
+        $user = request()->user();
+
+        if (! is_int($adminId) || ! $user instanceof User || $user->role !== UserRole::User) {
+            return false;
+        }
+
+        $admin = User::query()->find($adminId);
+
+        return $admin?->role === UserRole::Admin &&
+            $admin->status === UserStatus::Verify &&
+            ! $this->calendar->isClosed($this->deliveryDate());
     }
 
     /**
