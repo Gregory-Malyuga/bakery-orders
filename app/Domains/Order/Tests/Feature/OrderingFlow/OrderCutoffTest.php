@@ -63,4 +63,36 @@ class OrderCutoffTest extends OrderingFlowCase
             ->assertSessionHasErrors('order');
         $this->assertCount(0, app(OrderRepositoryInterface::class)->orders($quote['date']));
     }
+
+    public function test_admin_impersonating_store_can_order_after_cutoff(): void
+    {
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        Carbon::setTestNow(Carbon::parse('2026-10-06 18:29:59', 'Europe/Moscow'));
+        [$store, $user, $product] = $this->shop('После отсечки', 3000);
+        $quote = app(OrderingService::class)->quote($store->id, [$product->id => 1]);
+        $admin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'status' => UserStatus::Verify,
+        ]);
+        $key = (string) Str::uuid();
+
+        Carbon::setTestNow(Carbon::parse('2026-10-06 18:30:00', 'Europe/Moscow'));
+        $this->actingAs($user)->get('/orders')->assertSee('Приём закрыт');
+        $this->actingAs($admin)
+            ->post('/admin/accounts/'.$user->id.'/impersonate')
+            ->assertRedirect('/orders');
+        $this->get('/orders')->assertOk()->assertSee('Состав заказа');
+        $this->post('/orders/preview', [
+            'store' => $store->id,
+            'request_key' => $key,
+            'quantities' => [$product->id => 1],
+        ])->assertOk();
+        $this->post('/orders', [
+            'store' => $store->id,
+            'request_key' => $key,
+            'quantities' => [$product->id => 1],
+            'quote_hash' => $quote['hash'],
+        ])->assertRedirect();
+        $this->assertCount(1, app(OrderRepositoryInterface::class)->orders($quote['date']));
+    }
 }

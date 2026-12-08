@@ -100,4 +100,32 @@ class OrderSubmissionTest extends OrderingFlowCase
         $this->assertNotNull($result['order']);
         $this->assertDatabaseHas('bakery_orders', ['request_key' => $requestKey]);
     }
+
+    public function test_cancelled_order_does_not_block_replacement_for_same_delivery_date(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-01 12:00:00', 'Europe/Moscow'));
+        [$store, , $product] = $this->shop('Точка с заменой заказа', 3000);
+        $service = app(OrderingService::class);
+        $quote = $service->quote($store->id, [$product->id => 1]);
+
+        $first = $service->place(
+            $store->id,
+            (string) Str::uuid(),
+            [$product->id => 1],
+            $quote['hash'],
+        )['order'];
+        $this->assertNotNull($first);
+        $service->cancel($store->id, $first->id);
+
+        $replacement = $service->place(
+            $store->id,
+            (string) Str::uuid(),
+            [$product->id => 1],
+            $quote['hash'],
+        )['order'];
+        $this->assertNotNull($replacement);
+        $this->assertNotSame($first->id, $replacement->id);
+        $this->assertSame('accepted', $replacement->status);
+        $this->assertDatabaseHas('bakery_orders', ['id' => $first->id, 'status' => 'cancelled']);
+    }
 }
