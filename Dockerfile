@@ -3,6 +3,10 @@ FROM ${BASE_IMAGE} AS base
 
 ENV APP_BASE_DIR=/var/www/app AUTORUN_ENABLED=false
 
+USER root
+RUN install-php-extensions gd exif
+USER www-data
+
 WORKDIR /var/www/app
 
 COPY --chown=www-data:www-data . .

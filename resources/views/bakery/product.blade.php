@@ -2,7 +2,7 @@
 @section('title', $item->name)
 @section('content')
 <div class="page-head"><div><p class="eyebrow">Справочники → Товары</p><h1>{{ $item->name }}</h1><a href="{{ route('bakery.catalog', ['tab' => 'products']) }}">← Все товары</a></div></div>
-@if($errors->any())<div class="panel"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+@include('bakery.novelty-editor')
 <div class="panel data-panel">
     <h2>Изменение цен</h2><p class="muted">Выберите точки, введите сумму и проверьте будущую цену перед подтверждением. Точки с общим прайсом выбираются вместе.</p>
     <form method="post" action="{{ route('bakery.bulk-price', $item->id) }}" id="bulk-price-form">@csrf

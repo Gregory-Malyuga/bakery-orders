@@ -19,7 +19,7 @@ readonly class CreateUserHandler implements CommandHandlerInterface
         assert($message instanceof CreateUserCommand);
 
         if (
-            $message->role === UserRole::Admin &&
+            in_array($message->role, [UserRole::Admin, UserRole::Baker], true) &&
             $message->actor !== null &&
             $message->actor->role !== UserRole::Admin
         ) {

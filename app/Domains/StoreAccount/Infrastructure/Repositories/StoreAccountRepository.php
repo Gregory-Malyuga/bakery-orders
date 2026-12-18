@@ -23,12 +23,17 @@ final class StoreAccountRepository implements StoreAccountRepositoryInterface
         string $email,
         ?string $password,
         bool $active,
+        string $role = 'user',
     ): void {
+        abort_unless(in_array($role, ['user', 'baker'], true), 422);
+        if ($role === 'baker') {
+            $storeIds = [];
+        }
         $data = [
             'bakery_id' => $storeIds[0] ?? null,
             'name' => $name,
             'email' => $email,
-            'role' => 'user',
+            'role' => $role,
             'status' => $active ? 'verify' : 'banned',
         ];
         if ($password !== null && $password !== '') {
@@ -47,7 +52,7 @@ final class StoreAccountRepository implements StoreAccountRepositoryInterface
             } else {
                 $account = DB::table('users')
                     ->where('id', $id)
-                    ->where('role', 'user')
+                    ->whereIn('role', ['user', 'baker'])
                     ->lockForUpdate()
                     ->first();
                 abort_if($account === null, 404);
@@ -98,11 +103,11 @@ final class StoreAccountRepository implements StoreAccountRepositoryInterface
         $accounts = [];
         foreach (
             DB::table('users')
-                ->where('role', 'user')
+                ->whereIn('role', ['user', 'baker'])
                 ->orderBy('name')
-                ->get(['id', 'bakery_id', 'name', 'email', 'status']) as $user
+                ->get(['id', 'bakery_id', 'name', 'email', 'status', 'role']) as $user
         ) {
-            /** @var object{id:int,bakery_id:int|null,name:string,email:string,status:string} $user */
+            /** @var object{id:int,bakery_id:int|null,name:string,email:string,role:string,status:string} $user */
             $storeIds = [];
             foreach (
                 DB::table('bakery_account_stores')->where('user_id', $user->id)->pluck('bakery_id') as $storeId
@@ -117,6 +122,7 @@ final class StoreAccountRepository implements StoreAccountRepositoryInterface
                 'store_ids' => $storeIds ?: ($user->bakery_id === null ? [] : [(int) $user->bakery_id]),
                 'name' => (string) $user->name,
                 'email' => (string) $user->email,
+                'role' => (string) $user->role,
                 'status' => (string) $user->status,
             ];
         }

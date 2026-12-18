@@ -553,3 +553,33 @@ input:disabled, select:disabled, textarea:disabled { background-color: #eef1eb; 
 .app-page .store-discount-toggle { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-weight: 600; white-space: nowrap; }
 .app-page .store-discount-toggle input[type="checkbox"] { display: inline-block; flex: none; width: 18px; height: 18px; min-height: 18px; margin: 0; }
 .app-page .data-panel .table-scroll td > input[name="discount_percent"] { width: 105px; min-width: 90px; }
+
+.baker {max-width: 860px; margin-inline: auto; font-size: 1.15rem; overflow-wrap: anywhere}
+.baker-line {display: flex; justify-content: space-between; gap: 1rem; padding: 14px 0; border-bottom: 1px solid #eadfd1}
+.baker-line strong, .baker td {font-variant-numeric: tabular-nums; font-weight: 750; color: #854320}
+.baker-line strong {white-space: nowrap}
+.baker h3 {margin-top: 2rem}
+.baker #batches {width: 8rem; font-size: 1.35rem}
+.baker #batch-error {color: #a32719}
+.baker table, .novelties table {width: 100%; min-width: 0; table-layout: fixed}
+.baker :is(th,td), .novelties :is(th,td) {white-space: normal; overflow-wrap: anywhere; text-align: left}
+.baker :is(th,td) {font-size: clamp(1rem, 3vw, 1.3rem); padding: 12px 6px}
+.baker tr > :last-child {text-align: right}
+.new-badge {display: inline-block; font-size: .8rem; font-weight: 700; background: #ffe3b4; color: #75340e; padding: 3px 9px; border-radius: 20px}
+.novelties {border: 1px solid #e8ba81; background: #fffaf1; margin-bottom: 24px}
+.novelties .section-head {margin-top: 0}
+.novelties th:first-child {width: 30%}
+.novelties th:nth-child(2) {width: 25%}
+.novelties td:last-child {white-space: pre-wrap; line-height: 1.55}
+.novelties img, #photo-preview {width: 100%; max-width: 380px; height: 210px; object-fit: contain; border-radius: 12px}
+#novelty summary {cursor: pointer; font-weight: 700}
+#novelty form {display: grid; gap: 14px; margin-top: 16px; max-width: 640px}
+#novelty :is(label, textarea, input[type=file]) {min-width: 0; width: 100%}
+#novelty input[type=checkbox] {width: auto}
+@media (max-width: 700px) {
+    .novelties thead {display: none}
+    .novelties :is(table,tbody,tr,th,td) {display: block; width: 100%; padding: 6px 0; border: 0}
+    .novelties tr + tr {margin-top: 14px; border-top: 1px solid #e8ba81}
+    .novelties img {display: block; margin-inline: auto}
+    .novelties th {font-size: 1.2rem}
+}

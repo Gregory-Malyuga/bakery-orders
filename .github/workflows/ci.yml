@@ -290,6 +290,7 @@ jobs:
       MAIL_FROM_ADDRESS: hello@example.com
       MAIL_FROM_NAME: Laravel
     steps:
+      - run: install-php-extensions gd exif
       - uses: actions/checkout@v4
 
       - uses: actions/cache@v4
@@ -352,7 +353,7 @@ jobs:
         with:
           php-version: '8.6'
           coverage: pcov
-          extensions: mbstring, intl, pdo_pgsql, dom, xml, zip
+          extensions: mbstring, intl, pdo_pgsql, dom, xml, zip, gd, exif
           tools: composer:v2
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader

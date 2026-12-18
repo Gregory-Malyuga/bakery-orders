@@ -14,11 +14,12 @@ readonly class StoreAccountController
     public function save(Request $request): RedirectResponse
     {
         /**
-         * @var array{id?:int|string,stores?:list<int|string>,name:string,email:string,
+         * @var array{role?:string,id?:int|string,stores?:list<int|string>,name:string,email:string,
          *     password?:string,is_active:bool|int|string} $data
          */
         $data = $request->validate([
             'id' => ['nullable', 'integer', 'exists:users,id'],
+            'role' => ['sometimes', 'required', 'in:user,baker'],
             'stores' => ['sometimes', 'array'],
             'stores.*' => ['required', 'integer', 'distinct', 'exists:bakeries,id'],
             'name' => ['required', 'string', 'max:255'],
@@ -40,6 +41,7 @@ readonly class StoreAccountController
                 $data['email'],
                 $data['password'] ?? null,
                 (bool) $data['is_active'],
+                $data['role'] ?? 'user',
             ),
         );
 

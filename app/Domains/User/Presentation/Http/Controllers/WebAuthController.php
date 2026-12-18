@@ -31,14 +31,14 @@ class WebAuthController
         if (
             $user === null ||
             $user->status->value !== 'verify' ||
-            ! in_array($user->role->value, ['admin', 'user'], true)
+            ! in_array($user->role->value, ['admin', 'user', 'baker'], true)
         ) {
             Auth::logout();
 
             return back()->withErrors(['email' => 'Аккаунт не активен.']);
         }
 
-        return redirect()->route($user->role->value === 'admin' ? 'bakery.admin' : 'bakery.store');
+        return redirect()->route($user->role->homeRoute());
     }
 
     public function logout(Request $request): RedirectResponse

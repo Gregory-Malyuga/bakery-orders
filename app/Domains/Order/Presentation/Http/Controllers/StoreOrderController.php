@@ -12,9 +12,12 @@ use Domains\Order\Application\Queries\Repeat\StoreOrderRepeatQuery;
 use Domains\Order\Application\Queries\Show\StoreOrderShowHandler;
 use Domains\Order\Application\Queries\Show\StoreOrderShowQuery;
 use Domains\Order\Application\Repositories\OrderRepositoryInterface;
+use Domains\Order\Application\StorefrontReadService;
+use Domains\Product\Application\Repositories\ProductRepositoryInterface;
 use Domains\User\Domain\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class StoreOrderController
@@ -44,6 +47,22 @@ class StoreOrderController
         abort_unless(in_array($id, $accessibleStoreIds, true), 403);
 
         return $id;
+    }
+
+    public function photo(
+        Request $request,
+        int $product,
+        StorefrontReadService $read,
+        ProductRepositoryInterface $photos,
+    ): Response {
+        $store = $this->storeId($request);
+        $read->assertStoreAccess($store, $this->user($request)->accessibleStoreIds());
+        $item = $read->assortment($this->repository->prices($store))->find($product);
+        abort_unless($item?->is_new && $item->has_photo, 404);
+        $jpeg = $photos->photo($product);
+        abort_if($jpeg === null, 404);
+
+        return response($jpeg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store']);
     }
 
     public function index(Request $request): View

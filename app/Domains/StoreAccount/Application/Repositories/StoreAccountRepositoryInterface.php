@@ -12,8 +12,11 @@ interface StoreAccountRepositoryInterface
         string $email,
         ?string $password,
         bool $active,
+        string $role = 'user',
     ): void;
 
-    /** @return list<array{id:int,bakery_id:int|null,store_ids:list<int>,name:string,email:string,status:string}> */
+    /** @return list<array{id:int,bakery_id:int|null,store_ids:list<int>,name:string,email:string,
+     *     role:string,status:string}>
+     */
     public function accounts(): array;
 }
