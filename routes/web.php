@@ -10,6 +10,7 @@ use Domains\Order\Presentation\Http\Controllers\AdminOrderController;
 use Domains\Order\Presentation\Http\Controllers\OrderSettingsController;
 use Domains\Order\Presentation\Http\Controllers\StoreOrderController;
 use Domains\Price\Presentation\Http\Controllers\PriceController;
+use Domains\Product\Presentation\Http\Controllers\NoveltyController;
 use Domains\Product\Presentation\Http\Controllers\ProductController;
 use Domains\Production\Presentation\Http\Controllers\ProductionDashboardController;
 use Domains\Recipe\Presentation\Http\Controllers\RecipeController;
@@ -54,6 +55,8 @@ Route::get('/baker', [ProductionDashboardController::class, 'baker'])
     ->name('bakery.baker');
 
 Route::middleware(['auth', 'bakery.role:store'])->group(function (): void {
+    Route::get('/novelties/{product}/photo', [StoreOrderController::class, 'photo'])
+        ->whereNumber('product')->name('bakery.novelty-photo');
     Route::get('/orders', [StoreOrderController::class, 'index'])->name('bakery.store');
     Route::get('/orders/{order}/repeat', [StoreOrderController::class, 'repeat'])->name(
         'bakery.repeat',
@@ -165,6 +168,10 @@ Route::prefix('admin')
         );
         Route::post('/stores', [StoreController::class, 'save'])->name('bakery.save-store');
         Route::post('/products', [ProductController::class, 'save'])->name('bakery.save-product');
+        Route::get('/products/{product}/photo', [NoveltyController::class, 'photo'])
+            ->whereNumber('product')->name('bakery.product-photo');
+        Route::post('/products/{product}/novelty', [NoveltyController::class, 'save'])
+            ->whereNumber('product')->name('bakery.save-novelty');
         Route::get('/products/{product}', [CatalogController::class, 'product'])->name(
             'bakery.product',
         );

@@ -19,6 +19,27 @@ readonly class StorefrontReadService
         private DeliveryCalendar $calendar,
     ) {}
 
+    /** @param list<int> $accessible */
+    public function assertStoreAccess(int $storeId, array $accessible): Store
+    {
+        abort_unless(in_array($storeId, $accessible, true), 403);
+        $store = $this->repository->store($storeId);
+        abort_unless($store !== null && $store->is_active, 403);
+
+        return $store;
+    }
+
+    /**
+     * @param  array<int,int>  $prices
+     * @return Collection<int,Product>
+     */
+    public function assortment(array $prices): Collection
+    {
+        return $this->repository->products()
+            ->where('is_active', true)
+            ->whereIn('id', array_keys($prices));
+    }
+
     /**
      * @param  list<int>  $accessible
      * @return array{store:Store,accessibleStores:Collection<int,Store>,date:string,open:bool,
@@ -29,10 +50,7 @@ readonly class StorefrontReadService
      */
     public function home(int $storeId, array $accessible): array
     {
-        abort_unless(in_array($storeId, $accessible, true), 403);
-        $store = $this->repository->store($storeId);
-        abort_unless($store !== null && $store->is_active, 403);
-
+        $store = $this->assertStoreAccess($storeId, $accessible);
         $prices = $this->repository->prices($storeId);
 
         return [
@@ -46,9 +64,7 @@ readonly class StorefrontReadService
             'closedReason' => $this->calendar->reason($this->service->deliveryDate()),
             'nextWindow' => $this->calendar->nextWindow(),
             'orderCutoff' => $this->cutoff->time(),
-            'products' => $this->repository->products()
-                ->where('is_active', true)
-                ->whereIn('id', array_keys($prices)),
+            'products' => $this->assortment($prices),
             'prices' => $prices,
             'minimums' => $this->repository->minimums($storeId),
             'activeOrder' => $this->repository->activeOrder(
