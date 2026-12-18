@@ -1,7 +1,14 @@
 @extends('bakery.layout')
 @section('title', 'Заказ магазина')
 @section('content')
-<div class="page-head"><div><p class="eyebrow">Кабинет магазина</p><h1>{{ $store->name }}</h1><p class="muted">{{ $store->address }}</p></div><div class="date-pill">Поставка <strong>{{ \Carbon\Carbon::parse($date)->format('d.m.Y') }}</strong></div></div>
+<div class="page-head store-head">
+    <div>
+        <p class="eyebrow">Кабинет магазина</p>
+        <h1>{{ $store->name }}</h1>
+        @if($store->address !== $store->name)<p class="muted">{{ $store->address }}</p>@endif
+    </div>
+    <div class="date-pill">Поставка <strong>{{ \Carbon\Carbon::parse($date)->format('d.m.Y') }}</strong></div>
+</div>
 @if($accessibleStores->count() > 1)<div class="panel data-panel"><form method="get" action="{{ route('bakery.store') }}"><label>Заказ для магазина<select name="store" onchange="this.form.submit()">@foreach($accessibleStores as $availableStore)<option value="{{ $availableStore->id }}" @selected($availableStore->id === $store->id)>{{ $availableStore->name }} — {{ $availableStore->address }}</option>@endforeach</select></label><noscript><button class="button secondary">Выбрать магазин</button></noscript></form><p class="muted small">Каждый магазин может оформить один заказ на дату поставки.</p></div>@endif
 @include('bakery.novelties', ['novelties' => $products->where('is_new', true)])
 @if($activeOrder)
@@ -9,7 +16,7 @@
 @elseif(!$open)
 <div class="panel state-panel"><div><span class="status closed">Приём закрыт</span><h2>Заказ на {{ \Carbon\Carbon::parse($date)->format('d.m.Y') }} недоступен</h2>@if($closedReason)<p>Поставка закрыта: {{ $closedReason }}.</p>@else<p>Сегодняшний приём заказов завершён в {{ $orderCutoff }} МСК.</p>@endif<p>Заказы принимаются с {{ \Carbon\Carbon::parse($nextWindow['order_date'])->format('d.m.Y') }}, поставка {{ \Carbon\Carbon::parse($nextWindow['delivery_date'])->format('d.m.Y') }}.</p></div></div>
 @else
-<div class="section-head">
+<div class="section-head" id="order-heading">
     <div>
         <h2>Состав заказа</h2>
         <p class="muted">Укажите количество в штуках. Ноль — товар не нужен.</p>

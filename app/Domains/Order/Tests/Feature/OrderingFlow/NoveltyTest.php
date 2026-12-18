@@ -27,6 +27,8 @@ class NoveltyTest extends OrderingFlowCase
         $this->actingAs($admin)->post($url, $data + ['photo' => UploadedFile::fake()->image('pie.png')])
             ->assertSessionHasNoErrors();
         $this->actingAs($buyer)->get('/orders')->assertOk()->assertSee('Новинки')
+            ->assertSee('fresh-track single')->assertSee('href="#order-heading"', false)
+            ->assertSee($photo.'?store='.$store->id, false)
             ->assertSee($data['description'])->assertSee('39,99 ₽');
         $first = $this->get($photo)->assertOk()->assertHeader('Content-Type', 'image/jpeg')->getContent();
         $this->post($url, ['published' => 0])->assertForbidden();
