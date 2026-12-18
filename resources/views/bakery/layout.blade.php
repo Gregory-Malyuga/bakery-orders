@@ -6,14 +6,24 @@
     <link rel="stylesheet" href="/bakery.css?v={{ filemtime(public_path('bakery.css')) }}">
 </head>
 <body class="app-page @auth @if(auth()->user()->role->value === 'admin') admin-page @endif @endauth">
-<header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="{{ auth()->check() ? (auth()->user()->role->value === 'admin' ? route('bakery.admin') : route('bakery.store')) : route('bakery.login') }}">✳ Пекарня <span>заказы</span></a>@auth<form method="post" action="{{ route('bakery.logout') }}">@csrf<button class="link-button">Выйти</button></form>@endauth</div></header>
+<header class="topbar"><div class="wrap topbar-inner">
+    <a class="brand" href="{{ route(auth()->user()?->role->homeRoute() ?? 'bakery.login') }}">
+        ✳ Пекарня <span>заказы</span>
+    </a>
+    @auth
+        <form method="post" action="{{ route('bakery.logout') }}">
+            @csrf
+            <button class="link-button">Выйти</button>
+        </form>
+    @endauth
+</div></header>
 @auth
     @if(auth()->user()->role->value === 'admin')
         @include('bakery.admin-navigation')
     @endif
 @endauth
 <main class="wrap">
-    @if(session()->has('bakery.impersonating_admin_id'))
+    @if(auth()->user()?->role->value === 'user' && session()->has('bakery.impersonating_admin_id'))
         <div class="notice impersonation-notice"><strong>Режим пользователя: {{ auth()->user()->name }} ({{ auth()->user()->email }})</strong><form method="post" action="{{ route('bakery.impersonation-stop') }}">@csrf<button class="button secondary">Вернуться в админку</button></form></div>
     @endif
     @if(session('success'))<div class="notice success">{{ session('success') }}</div>@endif

@@ -23,7 +23,7 @@ readonly class DeleteUserHandler implements CommandHandlerInterface
                 throw UserInsufficientRoleException::cannotDeleteAdmin();
             }
 
-            if ($record->role === UserRole::Manager) {
+            if (in_array($record->role, [UserRole::Manager, UserRole::Baker], true)) {
                 throw UserInsufficientRoleException::cannotManageUser();
             }
         }

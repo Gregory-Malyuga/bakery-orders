@@ -553,3 +553,15 @@ input:disabled, select:disabled, textarea:disabled { background-color: #eef1eb; 
 .app-page .store-discount-toggle { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; font-weight: 600; white-space: nowrap; }
 .app-page .store-discount-toggle input[type="checkbox"] { display: inline-block; flex: none; width: 18px; height: 18px; min-height: 18px; margin: 0; }
 .app-page .data-panel .table-scroll td > input[name="discount_percent"] { width: 105px; min-width: 90px; }
+
+.baker {max-width: 860px; margin-inline: auto; font-size: 1.15rem; overflow-wrap: anywhere}
+.baker-line {display: flex; justify-content: space-between; gap: 1rem; padding: 14px 0; border-bottom: 1px solid #eadfd1}
+.baker-line strong, .baker td {font-variant-numeric: tabular-nums; font-weight: 750; color: #854320}
+.baker-line strong {white-space: nowrap}
+.baker h3 {margin-top: 2rem}
+.baker #batches {width: 8rem; font-size: 1.35rem}
+.baker #batch-error {color: #a32719}
+.baker table {width: 100%; min-width: 0; table-layout: fixed}
+.baker :is(th,td) {white-space: normal; overflow-wrap: anywhere; text-align: left}
+.baker :is(th,td) {font-size: clamp(1rem, 3vw, 1.3rem); padding: 12px 6px}
+.baker tr > :last-child {text-align: right}

@@ -8,7 +8,7 @@ class StoreAccountsData extends BaseData
 {
     /**
      * @param list<array{id:int,bakery_id:int|null,store_ids:list<int>,name:string,email:string,
-     *     status:string}> $accounts
+     *     role:string,status:string}> $accounts
      */
     public function __construct(public readonly array $accounts) {}
 }

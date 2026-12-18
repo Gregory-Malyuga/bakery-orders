@@ -6,7 +6,7 @@ use Domains\Label\Application\LabelPlanService;
 use Domains\Order\Application\Repositories\OrderRepositoryInterface;
 use Domains\OrderReturn\Application\OrderReturnSummary;
 use Domains\Production\Application\Data\ProductionDashboardData;
-use Domains\Production\Application\ProductionCalculator;
+use Domains\Production\Application\ProductionPlan;
 use Domains\StoreGroup\Application\GroupInvoiceService;
 use Shared\Bus\QueryHandlerInterface;
 
@@ -15,7 +15,7 @@ readonly class ProductionDashboardHandler implements QueryHandlerInterface
     public function __construct(
         private OrderRepositoryInterface $orders,
         private LabelPlanService $labelPlans,
-        private ProductionCalculator $production,
+        private ProductionPlan $plan,
         private OrderReturnSummary $returnSummary,
         private GroupInvoiceService $groupInvoices,
     ) {}
@@ -30,16 +30,7 @@ readonly class ProductionDashboardHandler implements QueryHandlerInterface
         $orders = $this->orders->orders($date);
         $stores = $this->orders->stores();
         $products = $this->orders->products();
-        $quantities = [];
-        $totals = [];
-        $productsById = $products->keyBy('id');
-        foreach ($orders as $order) {
-            foreach ($order->items as $item) {
-                $quantities[$item->product_id][$order->bakery_id] =
-                    ($quantities[$item->product_id][$order->bakery_id] ?? 0) + $item->quantity;
-                $totals[$item->product_id] = ($totals[$item->product_id] ?? 0) + $item->quantity;
-            }
-        }
+        [$quantities, $totals, $productionTotal, $production] = $this->plan->build($orders, $products);
         $plan = $this->labelPlans->forQuantities($quantities, $products, $stores);
         $packaging = $plan['packaging'];
         $labelPackaging = $plan['labelPackaging'];
@@ -47,19 +38,6 @@ readonly class ProductionDashboardHandler implements QueryHandlerInterface
         $labelTotal = $plan['labelTotal'];
         $packageTotal = $plan['packageTotal'];
         $excludedStores = $plan['excludedStores'];
-        $productionQuantities = [];
-        $productionProductIds = [];
-        foreach ($totals as $productId => $quantity) {
-            $product = $productsById->get($productId);
-            if ($product === null) {
-                continue;
-            }
-            $name = $product->name;
-            $productionQuantities[$name] = ($productionQuantities[$name] ?? 0) + $quantity;
-            $productionProductIds[$name] = (int) $productId;
-        }
-        $production = $this->production->calculate($productionQuantities, $productionProductIds);
-        $productionTotal = array_sum($totals);
         $orderedStoreIds = [];
         foreach ($orders as $order) {
             $orderedStoreIds[] = (int) $order->bakery_id;

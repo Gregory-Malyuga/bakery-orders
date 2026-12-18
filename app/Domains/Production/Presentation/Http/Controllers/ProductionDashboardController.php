@@ -2,7 +2,10 @@
 
 namespace Domains\Production\Presentation\Http\Controllers;
 
+use Domains\DeliverySchedule\Application\DeliveryCalendar;
+use Domains\Order\Application\Repositories\OrderRepositoryInterface;
 use Domains\Production\Application\Data\ProductionDashboardData;
+use Domains\Production\Application\ProductionPlan;
 use Domains\Production\Application\Queries\Dashboard\ProductionDashboardHandler;
 use Domains\Production\Application\Queries\Dashboard\ProductionDashboardQuery;
 use Illuminate\Http\Request;
@@ -10,7 +13,24 @@ use Illuminate\View\View;
 
 readonly class ProductionDashboardController
 {
-    public function __construct(private ProductionDashboardHandler $dashboard) {}
+    public function __construct(private ProductionDashboardHandler $dashboard, private DeliveryCalendar $calendar) {}
+
+    public function baker(Request $request, OrderRepositoryInterface $orders, ProductionPlan $plan): View
+    {
+        $tab = $request->query('tab', 'production');
+        abort_unless(in_array($tab, ['production', 'prep'], true), 404);
+        $date = $this->calendar->tomorrow();
+        $products = $orders->products();
+        [, $totals, $productionTotal, $production] = $plan->build($orders->orders($date), $products);
+        $lines = [];
+        foreach ($products as $product) {
+            if (isset($totals[$product->id])) {
+                $lines[] = ['name' => $product->name, 'quantity' => $totals[$product->id]];
+            }
+        }
+
+        return view('bakery.baker', compact('date', 'tab', 'lines', 'productionTotal', 'production'));
+    }
 
     public function index(Request $request): View
     {
@@ -24,7 +44,7 @@ readonly class ProductionDashboardController
         return $this->renderDashboard(
             $this->dashboard->handle(
                 new ProductionDashboardQuery(
-                    $input['date'] ?? now('Europe/Moscow')->addDay()->toDateString(),
+                    $input['date'] ?? $this->calendar->tomorrow(),
                     $input['tab'] ?? 'orders',
                     isset($input['page']) ? (int) $input['page'] : 1,
                 ),

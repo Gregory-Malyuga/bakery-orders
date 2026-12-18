@@ -20,6 +20,7 @@ readonly class SaveStoreAccountHandler implements CommandHandlerInterface
             $message->email,
             $message->password,
             $message->isActive,
+            $message->role,
         );
 
         return null;

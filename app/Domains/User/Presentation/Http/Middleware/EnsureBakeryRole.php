@@ -14,11 +14,18 @@ class EnsureBakeryRole
         $user = $request->user();
         abort_unless($user !== null, 403);
         if ($role === 'legacy-api') {
-            abort_unless($user->bakery_id === null && $user->role->value !== 'user', 403);
+            abort_unless(
+                $user->bakery_id === null && in_array($user->role->value, ['admin', 'manager'], true),
+                403,
+            );
         } else {
             abort_unless($user->status->value === 'verify', 403);
             abort_unless(
-                $role === 'admin' ? $user->role->value === 'admin' : $user->role->value === 'user',
+                $user->role->value === match ($role) {
+                    'admin', 'baker' => $role,
+                    'store' => 'user',
+                    default => '',
+                },
                 403,
             );
         }

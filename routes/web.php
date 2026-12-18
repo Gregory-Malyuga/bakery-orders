@@ -33,9 +33,7 @@ Route::get('/', function (): RedirectResponse {
         return redirect()->route('bakery.login');
     }
 
-    return redirect()->route(
-        auth()->user()->role->value === 'admin' ? 'bakery.admin' : 'bakery.store',
-    );
+    return redirect()->route(auth()->user()->role->homeRoute());
 });
 Route::get('/login', [WebAuthController::class, 'loginForm'])
     ->middleware('guest')
@@ -50,6 +48,10 @@ Route::post('/logout', [WebAuthController::class, 'logout'])
 Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])
     ->middleware('auth')
     ->name('bakery.impersonation-stop');
+
+Route::get('/baker', [ProductionDashboardController::class, 'baker'])
+    ->middleware(['auth', 'bakery.role:baker'])
+    ->name('bakery.baker');
 
 Route::middleware(['auth', 'bakery.role:store'])->group(function (): void {
     Route::get('/orders', [StoreOrderController::class, 'index'])->name('bakery.store');

@@ -20,11 +20,11 @@ readonly class UpdateUserHandler implements CommandHandlerInterface
         $record = $this->repository->findOrFail($message->id);
 
         if ($message->actor !== null && $message->actor->role !== UserRole::Admin) {
-            if ($message->role === UserRole::Admin) {
+            if (in_array($message->role, [UserRole::Admin, UserRole::Baker], true)) {
                 throw UserInsufficientRoleException::cannotAssignRole($message->role->value);
             }
 
-            if ($record->role === UserRole::Manager) {
+            if (in_array($record->role, [UserRole::Manager, UserRole::Baker], true)) {
                 throw UserInsufficientRoleException::cannotManageUser();
             }
         }

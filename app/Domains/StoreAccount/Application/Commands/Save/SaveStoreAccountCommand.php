@@ -14,5 +14,6 @@ readonly class SaveStoreAccountCommand implements BaseCommand
         public string $email,
         public ?string $password,
         public bool $isActive,
+        public string $role = 'user',
     ) {}
 }

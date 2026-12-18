@@ -6,6 +6,7 @@ use Domains\User\Application\Data\AuthTokenData;
 use Domains\User\Application\Data\AuthUserData;
 use Domains\User\Application\Data\LoginData;
 use Domains\User\Application\Queries\FindByCredentials\FindUserByCredentialsQuery;
+use Domains\User\Domain\Enums\UserRole;
 use Domains\User\Domain\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -20,6 +21,7 @@ class LoginController extends Controller
         /** @var User $user */
         $user = $this->queries->ask(new FindUserByCredentialsQuery($data->email, $data->password));
 
+        abort_if($user->role === UserRole::Baker, 403);
         $token = $user->createToken('api')->plainTextToken;
 
         return response()->json(new AuthTokenData($token, AuthUserData::from($user)));
