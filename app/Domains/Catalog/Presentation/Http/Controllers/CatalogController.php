@@ -20,10 +20,16 @@ readonly class CatalogController
 
     public function catalog(Request $request): View
     {
-        /** @var array{store?:int|string,tab?:string,page?:int|string,search?:string} $input */
+        /**
+         * @var array{store?:int|string,tab?:string,page?:int|string,search?:string,
+         *     status?:string,filter?:string,sort?:string} $input
+         */
         $input = $request->validate([
             'store' => ['nullable', 'integer'],
-            'tab' => ['nullable', 'in:stores,products,prices,accounts,settings'],
+            'tab' => ['nullable', 'in:stores,products,prices,accounts,employees,settings'],
+            'status' => ['nullable', 'in:active,inactive'],
+            'filter' => ['nullable', 'in:linked,unlinked,shared,cash,cashless,new,regular,available,excluded,unpriced'],
+            'sort' => ['nullable', 'in:name,reverse,email'],
             'page' => ['nullable', 'integer', 'min:1'],
             'search' => ['nullable', 'string', 'max:255'],
         ]);
@@ -34,7 +40,10 @@ readonly class CatalogController
                     isset($input['store']) ? (int) $input['store'] : null,
                     $input['tab'] ?? 'stores',
                     isset($input['page']) ? (int) $input['page'] : 1,
-                    $input['search'] ?? '',
+                    trim($input['search'] ?? ''),
+                    $input['status'] ?? '',
+                    $input['filter'] ?? '',
+                    $input['sort'] ?? '',
                 ),
             ),
         );

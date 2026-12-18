@@ -1,7 +1,11 @@
 @extends('bakery.layout')
 @section('title', $item->name)
 @section('content')
-<div class="page-head"><div><p class="eyebrow">Справочники → Товары</p><h1>{{ $item->name }}</h1><a href="{{ route('bakery.catalog', ['tab' => 'products']) }}">← Все товары</a></div></div>
+<div class="page-head">
+    <div><p class="eyebrow">Товары</p><h1>{{ $item->name }}</h1>
+        <a href="{{ route('bakery.catalog', ['tab' => 'products']) }}">← Все товары</a>
+    </div>
+</div>
 @include('bakery.novelty-editor')
 <div class="panel data-panel">
     <h2>Изменение цен</h2><p class="muted">Выберите точки, введите сумму и проверьте будущую цену перед подтверждением. Точки с общим прайсом выбираются вместе.</p>
