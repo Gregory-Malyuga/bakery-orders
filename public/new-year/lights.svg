@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 92">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .glow { animation: sparkle 3.6s ease-in-out infinite alternate }
+      .ruby { animation-delay: -3.6s }
+      .ice { animation-delay: -5.4s }
+      .mint { animation-delay: -1.8s }
+    }
+    @keyframes sparkle { from { opacity: .46 } to { opacity: 1 } }
+  </style>
+  <defs>
+    <filter id="blur" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#000" stop-opacity=".4"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".84"/>
+    </linearGradient>
+    <g id="bulb">
+      <path d="M-5 7C-12 25 0 33 0 33S12 25 5 7Z" fill="currentColor"/>
+      <path d="M-5 7C-12 25 0 33 0 33S12 25 5 7Z" fill="url(#glass)" stroke="currentColor"/>
+      <path d="M-3.5 13q-1 4 0 7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+      <rect x="-5.5" y="-1" width="11" height="10" rx="2.5" fill="#102523" stroke="#182521"/>
+      <path d="M-4 3H4m-8 3H4" stroke="#9e8e62" stroke-width="1.2"/>
+    </g>
+    <g id="halo">
+      <ellipse cy="19" rx="18" ry="20" fill="currentColor" filter="url(#blur)" opacity=".6"/>
+      <ellipse cy="20" rx="3.3" ry="9" fill="#fffadc" opacity=".8"/>
+    </g>
+    <g id="string">
+      <use xlink:href="#bulb" transform="translate(24 2) rotate(15)" color="#ff5140"/>
+      <use xlink:href="#bulb" transform="translate(72 14.5) rotate(12)" color="#ffb01c"/>
+      <use xlink:href="#bulb" transform="translate(120 24) rotate(9)" color="#42efa4"/>
+      <use xlink:href="#bulb" transform="translate(168 30.4) rotate(6)" color="#ff5140"/>
+      <use xlink:href="#bulb" transform="translate(216 33.6) rotate(2)" color="#ffb01c"/>
+      <use xlink:href="#bulb" transform="translate(264 33.6) rotate(-2)" color="#4abeea"/>
+      <use xlink:href="#bulb" transform="translate(312 30.4) rotate(-6)" color="#ff5140"/>
+      <use xlink:href="#bulb" transform="translate(360 24) rotate(-9)" color="#ffb01c"/>
+      <use xlink:href="#bulb" transform="translate(408 14.5) rotate(-12)" color="#42efa4"/>
+      <use xlink:href="#bulb" transform="translate(456 2) rotate(-15)" color="#ffb01c"/>
+    </g>
+  </defs>
+  <path d="M0-6Q240 74 480-6" fill="none" stroke="#051e1b" stroke-width="5"/>
+  <path d="M0-7Q240 73 480-7" fill="none" stroke="#96865c" stroke-width="1.4"/>
+  <use xlink:href="#string"/>
+  <g class="glow ruby" color="#ff412c">
+    <use xlink:href="#halo" transform="translate(24 2) rotate(15)"/>
+    <use xlink:href="#halo" transform="translate(168 30.4) rotate(6)"/>
+    <use xlink:href="#halo" transform="translate(312 30.4) rotate(-6)"/>
+    <use xlink:href="#halo" transform="translate(504 2) rotate(15)"/>
+  </g>
+  <g class="glow" color="#ffb01c">
+    <use xlink:href="#halo" transform="translate(-24 2) rotate(-15)"/>
+    <use xlink:href="#halo" transform="translate(72 14.5) rotate(12)"/>
+    <use xlink:href="#halo" transform="translate(216 33.6) rotate(2)"/>
+    <use xlink:href="#halo" transform="translate(360 24) rotate(-9)"/>
+    <use xlink:href="#halo" transform="translate(456 2) rotate(-15)"/>
+  </g>
+  <g class="glow ice" color="#4abeea">
+    <use xlink:href="#halo" transform="translate(264 33.6) rotate(-2)"/>
+  </g>
+  <g class="glow mint" color="#42efa4">
+    <use xlink:href="#halo" transform="translate(120 24) rotate(9)"/>
+    <use xlink:href="#halo" transform="translate(408 14.5) rotate(-12)"/>
+  </g>
+</svg>

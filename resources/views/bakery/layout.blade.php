@@ -1,11 +1,19 @@
 <!doctype html>
 <html lang="ru" class="app-html">
 <head>
+    @php
+        $monthDay = now('Europe/Moscow')->format('md');
+        $newYear = ($monthDay >= '1201' || $monthDay <= '0114') && auth()->user()?->role->value !== 'baker';
+    @endphp
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Пекарня') · Заказы</title>
     <link rel="stylesheet" href="/bakery.css?v={{ filemtime(public_path('bakery.css')) }}">
     @if(auth()->user()?->role->value === 'admin')
         <link rel="stylesheet" href="/directory.css?v={{ filemtime(public_path('directory.css')) }}">
+    @endif
+    @if($newYear)
+        <link rel="stylesheet" media="screen"
+              href="/new-year/theme.css?v={{ filemtime(public_path('new-year/theme.css')) }}">
     @endif
 </head>
 <body class="app-page @auth @if(auth()->user()->role->value === 'admin') admin-page @endif @endauth">
@@ -20,8 +28,12 @@
         </button>
     @endif
     <a class="brand" href="{{ route(auth()->user()?->role->homeRoute() ?? 'bakery.login') }}">
-        ✳ Пекарня <span>заказы</span>
+        {{ $newYear ? '' : '✳ ' }}Пекарня <span>заказы</span>
     </a>
+    @if($newYear)
+        <div class="garland" aria-hidden="true"></div>
+        <span class="holiday-wish no-print">С Новым годом!</span>
+    @endif
     @auth
         <form method="post" action="{{ route('bakery.logout') }}">
             @csrf
